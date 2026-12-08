@@ -1,0 +1,48 @@
+name: Neon branch lifecycle
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  create-neon-branch:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Neon integration variables
+        run: |
+          test -n "${{ vars.NEON_PROJECT_ID }}" || { echo "Missing repo variable: NEON_PROJECT_ID"; exit 1; }
+          test "${{ vars.NEON_PROJECT_ID }}" = "red-term-68850620" || { echo "NEON_PROJECT_ID must be red-term-68850620 for this repo"; exit 1; }
+          test -n "${{ secrets.NEON_API_KEY }}" || { echo "Missing repo secret: NEON_API_KEY"; exit 1; }
+
+      - name: Create Neon branch for PR
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch_name: preview/pr-${{ github.event.number }}
+          parent_branch: production
+          api_key: ${{ secrets.NEON_API_KEY }}
+
+  delete-neon-branch:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Neon integration variables
+        run: |
+          test -n "${{ vars.NEON_PROJECT_ID }}" || { echo "Missing repo variable: NEON_PROJECT_ID"; exit 1; }
+          test "${{ vars.NEON_PROJECT_ID }}" = "red-term-68850620" || { echo "NEON_PROJECT_ID must be red-term-68850620 for this repo"; exit 1; }
+          test -n "${{ secrets.NEON_API_KEY }}" || { echo "Missing repo secret: NEON_API_KEY"; exit 1; }
+
+      - name: Delete Neon branch for closed PR
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch: preview/pr-${{ github.event.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}

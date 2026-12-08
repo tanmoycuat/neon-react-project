@@ -1,0 +1,5 @@
+{
+  "mode": "dry-run",
+  "generatedAt": "2026-12-08T12:25:18.280Z",
+  "note": "Dry run only. Configure workflow secrets/vars and run GitHub Pages workflow to execute real Neon upload/list/read."
+}

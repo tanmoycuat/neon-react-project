@@ -1,4 +1,8 @@
 {
+  "scripts": {
+    "pages:proof": "node ./scripts/generate-pages-proof.mjs --out ./site/proof-result.json",
+    "pages:proof:dry": "node ./scripts/generate-pages-proof.mjs --dry-run --out ./site/proof-result.json"
+  },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",
     "@aws-sdk/s3-presigned-post": "^3.1186.0",
